@@ -26,19 +26,23 @@ go run main.go -model flux-general-multi
 
 # Multilingual model with language hints (sent as connect-time query params)
 go run main.go -model flux-general-multi -language en -language es -language fr
+
+# Pin an exact model version instead of the current default
+go run main.go -model flux-general-multi-v1.5 -language en -language es
 ```
 
 ## Flags
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `-model` | `flux-general-en` | Flux model to use. Valid values: `flux-general-en`, `flux-general-multi` |
-| `-language` | _(none)_ | Language hint BCP-47 tag (e.g. `en`, `es`, `fr`, `pt`). Repeat the flag for multiple languages. Only sent when `-model flux-general-multi` is used. |
+| `-model` | `flux-general-en` | Flux STT model to use. Pass a bare name (`flux-general-en`, `flux-general-multi`) for the current default version, or a versioned name such as `flux-general-en-v1.5` or `flux-general-multi-v1.5` to pin an exact model. |
+| `-language` | _(none)_ | Language hint BCP-47 tag (e.g. `en`, `es`, `fr`, `pt`). Repeat the flag for multiple languages. Only sent when `-model` is `flux-general-multi` or one of its versioned names (`flux-general-multi-v1.0`, `flux-general-multi-v1.5`); with any other model the example prints a notice and leaves the hints out. |
 
 ## Behaviour
 
-- **Single model** (`flux-general-en`): Transcribes English audio with server-side turn detection. Language hints are ignored.
-- **Multi model** (`flux-general-multi`): Transcribes multilingual audio. If `-language` flags are provided, the hints are passed as `language_hint` query parameters at connect time. The server will include the detected and hinted languages in each `EndOfTurn` event.
+- **Single model** (`flux-general-en` or a versioned name such as `flux-general-en-v1.5`): Transcribes English audio with server-side turn detection. The example does not send language hints.
+- **Serving model**: the `Connected` handler prints each `model_info` entry the server reports, which names the model that served the stream. Older self-hosted servers do not send `model_info`, and nothing is printed then.
+- **Multi model** (`flux-general-multi` or a versioned name such as `flux-general-multi-v1.5`): Transcribes multilingual audio. If `-language` flags are provided, the hints are passed as `language_hint` query parameters at connect time. The server will include the detected and hinted languages in each `EndOfTurn` event.
 
 ## Turn Events
 
