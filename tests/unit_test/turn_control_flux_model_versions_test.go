@@ -16,6 +16,9 @@ import (
 	interfaces "github.com/deepgram/deepgram-go-sdk/v3/pkg/client/interfaces"
 )
 
+// fluxTestModelUUID is a synthetic model UUID used in Connected fixtures.
+const fluxTestModelUUID = "7f9c2f5e-3c1a-4c38-9a1e-2b7d1f0c6a11"
+
 // Test_FluxModelNamesQueryString verifies bare and versioned Flux STT model
 // names reach the /v2/listen query string unchanged, alongside keyterms and
 // language hints, with the exact encoding the server expects.
@@ -73,8 +76,8 @@ func Test_FluxModelNamesQueryString(t *testing.T) {
 			if err != nil {
 				t.Fatalf("failed to parse generated URI %q: %s", uri, err)
 			}
-			if parsed.Path != "/v2/listen" {
-				t.Errorf("expected path /v2/listen, got %q", parsed.Path)
+			if want := "/" + version.FluxAPIVersion + "/" + version.FluxPath; parsed.Path != want {
+				t.Errorf("expected path %s, got %q", want, parsed.Path)
 			}
 			if parsed.RawQuery != tc.rawQuery {
 				t.Errorf("query string mismatch\n got: %s\nwant: %s", parsed.RawQuery, tc.rawQuery)
@@ -88,7 +91,7 @@ func Test_FluxModelNamesQueryString(t *testing.T) {
 func Test_FluxConnectedModelInfo(t *testing.T) {
 	t.Run("with model_info", func(t *testing.T) {
 		frame := `{"type":"Connected","request_id":"550e8400-e29b-41d4-a716-446655440000","sequence_id":0,` +
-			`"model_info":[{"uuid":"7f9c2f5e-3c1a-4c38-9a1e-2b7d1f0c6a11","name":"flux-general-en-v1.5"}]}`
+			`"model_info":[{"uuid":"` + fluxTestModelUUID + `","name":"flux-general-en-v1.5"}]}`
 		var cr msginterfaces.ConnectedResponse
 		if err := json.Unmarshal([]byte(frame), &cr); err != nil {
 			t.Fatalf("unmarshal failed: %s", err)
@@ -96,7 +99,7 @@ func Test_FluxConnectedModelInfo(t *testing.T) {
 		if len(cr.ModelInfo) != 1 {
 			t.Fatalf("expected 1 model_info entry, got %d", len(cr.ModelInfo))
 		}
-		if cr.ModelInfo[0].UUID != "7f9c2f5e-3c1a-4c38-9a1e-2b7d1f0c6a11" || cr.ModelInfo[0].Name != "flux-general-en-v1.5" {
+		if cr.ModelInfo[0].UUID != fluxTestModelUUID || cr.ModelInfo[0].Name != "flux-general-en-v1.5" {
 			t.Errorf("unexpected model_info entry: %+v", cr.ModelInfo[0])
 		}
 
@@ -157,7 +160,7 @@ func (h *connectedFluxChan) GetConnected() []*chan *msginterfaces.ConnectedRespo
 // from a Connected frame, and deliver a Connected frame without it unchanged.
 func Test_FluxConnectedModelInfoRouting(t *testing.T) {
 	const withInfo = `{"type":"Connected","request_id":"550e8400-e29b-41d4-a716-446655440000","sequence_id":0,` +
-		`"model_info":[{"uuid":"7f9c2f5e-3c1a-4c38-9a1e-2b7d1f0c6a11","name":"flux-general-multi-v1.5"}]}`
+		`"model_info":[{"uuid":"` + fluxTestModelUUID + `","name":"flux-general-multi-v1.5"}]}`
 	const withoutInfo = `{"type":"Connected","request_id":"550e8400-e29b-41d4-a716-446655440000","sequence_id":0}`
 
 	t.Run("callback router", func(t *testing.T) {
@@ -194,7 +197,7 @@ func Test_FluxConnectedModelInfoRouting(t *testing.T) {
 			}
 		}
 		first := <-handler.connectedChan
-		if len(first.ModelInfo) != 1 || first.ModelInfo[0].UUID != "7f9c2f5e-3c1a-4c38-9a1e-2b7d1f0c6a11" {
+		if len(first.ModelInfo) != 1 || first.ModelInfo[0].UUID != fluxTestModelUUID {
 			t.Errorf("unexpected model_info from first frame: %+v", first.ModelInfo)
 		}
 		second := <-handler.connectedChan
