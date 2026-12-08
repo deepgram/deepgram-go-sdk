@@ -47,9 +47,18 @@ var (
 	languageHints languageFlags
 )
 
+// multilingualModels lists the exact model names that accept language hints:
+// the bare multilingual name and its published versions. Compare whole names
+// rather than a prefix so an unrelated model name never picks up hints.
+var multilingualModels = map[string]bool{
+	"flux-general-multi":      true,
+	"flux-general-multi-v1.0": true,
+	"flux-general-multi-v1.5": true,
+}
+
 func init() {
-	flag.StringVar(&model, "model", "flux-general-en", "Flux model: flux-general-en or flux-general-multi")
-	flag.Var(&languageHints, "language", "Language hint (repeat for multiple, e.g. -language en -language es); only applied with flux-general-multi")
+	flag.StringVar(&model, "model", "flux-general-en", "Flux STT model: a bare name (flux-general-en, flux-general-multi) or a versioned name (for example flux-general-multi-v1.5)")
+	flag.Var(&languageHints, "language", "Language hint (repeat for multiple, e.g. -language en -language es); only applied with a multilingual model")
 }
 
 // MyHandler implements api.FluxMessageChan. Each getter returns the channels that
@@ -129,9 +138,13 @@ func (h *MyHandler) Run() error {
 	go func() {
 		defer wg.Done()
 		for cr := range h.connectedChan {
-			fmt.Printf("\n[Connected] Flux session ready\n")
+			fmt.Printf("\n[Connected] Flux STT session ready\n")
 			fmt.Printf("  request_id:  %s\n", cr.RequestID)
-			fmt.Printf("  sequence_id: %d\n\n", cr.SequenceID)
+			fmt.Printf("  sequence_id: %d\n", cr.SequenceID)
+			for _, mi := range cr.ModelInfo {
+				fmt.Printf("  serving model: %s (%s)\n", mi.Name, mi.UUID)
+			}
+			fmt.Println()
 		}
 	}()
 
@@ -243,9 +256,13 @@ func main() {
 		EagerEotThreshold: 0.3,
 	}
 
-	if model == "flux-general-multi" && len(languageHints) > 0 {
-		fmt.Printf("Using language hints: %s\n", strings.Join(languageHints, ", "))
-		tOptions.LanguageHint = languageHints
+	if len(languageHints) > 0 {
+		if multilingualModels[model] {
+			fmt.Printf("Using language hints: %s\n", strings.Join(languageHints, ", "))
+			tOptions.LanguageHint = languageHints
+		} else {
+			fmt.Printf("Ignoring language hints: %q is not in this example's list of multilingual models\n", model)
+		}
 	}
 
 	handler := NewMyHandler()
