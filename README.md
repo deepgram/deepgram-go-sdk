@@ -375,6 +375,23 @@ func main() {
 
 `FluxTranscriptionOptions.Numerals` sets the initial connection-time value. `FluxConfigureOptions.Numerals` updates that value after `Connect`. See the [Flux callback example](examples/speech-to-text/websocket/flux_callback) for a runnable client with `-configure-numerals true` or `-configure-numerals false`.
 
+### Model versions
+
+`FluxTranscriptionOptions.Model` is a plain string sent as-is. Pass a bare name (`flux-general-en`, `flux-general-multi`) to use the current default version, or a versioned name such as `flux-general-en-v1.5` or `flux-general-multi-v1.5` to pin an exact model. Keyterms (`Keyterm`) and language hints (`LanguageHint`) work the same way with a versioned name; language hints apply to `flux-general-multi` and its versioned names.
+
+The `Connected` message can report which model served the stream in `ConnectedResponse.ModelInfo`:
+
+```go
+func (c MyCallback) Connected(cr *api.ConnectedResponse) error {
+    for _, mi := range cr.ModelInfo {
+        fmt.Printf("serving model: %s (%s)\n", mi.Name, mi.UUID)
+    }
+    return nil
+}
+```
+
+`ModelInfo` is nil when the server sends no model information; older self-hosted servers do not send it.
+
 ## Voice Agent
 
 Configure a Voice Agent using WebSocket.
