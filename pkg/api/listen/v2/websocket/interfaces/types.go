@@ -31,11 +31,27 @@ type OpenResponse = commoninterfaces.OpenResponse
 //
 // JSON example:
 //
-//	{"type":"Connected","request_id":"550e8400-e29b-41d4-a716-446655440000","sequence_id":1}
+//	{"type":"Connected","request_id":"550e8400-e29b-41d4-a716-446655440000","sequence_id":1,
+//	 "model_info":[{"uuid":"7f9c2f5e-3c1a-4c38-9a1e-2b7d1f0c6a11","name":"flux-general-en-v1.5"}]}
 type ConnectedResponse struct {
 	Type       string `json:"type"`
 	RequestID  string `json:"request_id"`
 	SequenceID int    `json:"sequence_id"`
+	// ModelInfo lists the models serving this request. When you request a bare
+	// model name such as "flux-general-en", it can report the exact model that
+	// served the stream. It is nil when the server sends no model information,
+	// which older self-hosted servers do not.
+	ModelInfo []FluxModelInfo `json:"model_info,omitempty"`
+}
+
+// FluxModelInfo identifies one model serving a Flux STT request, as reported in
+// ConnectedResponse.ModelInfo.
+type FluxModelInfo struct {
+	// UUID is the unique identifier of the model.
+	UUID string `json:"uuid"`
+	// Name is the model name reported by the server. Treat it as an opaque
+	// string; do not assume a particular format.
+	Name string `json:"name"`
 }
 
 // TurnWord is a single recognized word inside a TurnInfoResponse.

@@ -65,6 +65,9 @@ func (h DefaultCallbackHandler) Connected(cr *interfaces.ConnectedResponse) erro
 		return nil
 	}
 	fmt.Printf("\n[Connected] request_id=%s sequence_id=%d\n", cr.RequestID, cr.SequenceID)
+	for _, mi := range cr.ModelInfo {
+		fmt.Printf("[Connected] model_info name=%s uuid=%s\n", mi.Name, mi.UUID)
+	}
 	return nil
 }
 

@@ -7,7 +7,12 @@ package interfacesv2
 // FluxTranscriptionOptions are the query parameters for wss://api.deepgram.com/v2/listen
 // (the Deepgram Flux turn-based audio API).
 type FluxTranscriptionOptions struct {
-	// Model is required. Valid values: "flux-general-en", "flux-general-multi"
+	// Model is required. Pass a bare model name ("flux-general-en",
+	// "flux-general-multi") to use the current default version, or a versioned
+	// name (for example "flux-general-en-v1.5" or "flux-general-multi-v1.5") to
+	// pin an exact model. The value is sent as-is, so any model name the server
+	// accepts works. ConnectedResponse.ModelInfo can report the model that served
+	// the stream.
 	Model string `json:"model" schema:"model"`
 	// Encoding of the audio stream (e.g. "linear16", "opus"). Omit for containerized formats.
 	Encoding string `json:"encoding,omitempty" schema:"encoding,omitempty"`
@@ -29,7 +34,8 @@ type FluxTranscriptionOptions struct {
 	// MipOptOut opts the request out of Deepgram's model improvement program.
 	MipOptOut bool `json:"mip_opt_out,omitempty" schema:"mip_opt_out,omitempty"`
 	// LanguageHint constrains and prioritizes language detection for the
-	// flux-general-multi model. Only valid when Model is "flux-general-multi".
+	// multilingual model. Only valid when Model is "flux-general-multi" or one of
+	// its versioned names, such as "flux-general-multi-v1.5".
 	LanguageHint []string `json:"language_hint,omitempty" schema:"language_hint,omitempty"`
 	// ProfanityFilter replaces recognized profanity with a non-profane word or removes it.
 	ProfanityFilter bool `json:"profanity_filter,omitempty" schema:"profanity_filter,omitempty"`
