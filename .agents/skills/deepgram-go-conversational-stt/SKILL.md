@@ -62,9 +62,12 @@ This establishes the session only. Send audio with `Write` or `Stream`; use a ru
 ## Key parameters
 
 - `interfaces.FluxTranscriptionOptions`
-  - `Model` is required: `flux-general-en` or `flux-general-multi`
+  - `Model` is required and sent as-is: a bare name (`flux-general-en`, `flux-general-multi`) uses the current default version; a versioned name such as `flux-general-en-v1.5` or `flux-general-multi-v1.5` pins an exact model
+  - `LanguageHint` applies to `flux-general-multi` and its versioned names
   - `Encoding`, `SampleRate`, `Keyterm`, `Tag`, and `LanguageHint` configure connection behavior
   - `EagerEotThreshold`, `EotThreshold`, and `EotTimeoutMs` configure turn detection
+- `ConnectedResponse.ModelInfo` (in `pkg/api/listen/v2/websocket/interfaces`)
+  - lists the models serving this request (`UUID`, `Name`); nil when the server sends no model information
 - `interfaces.FluxConfigureOptions`
   - send with `WSCallback.Configure` or `WSChannel.Configure` to update thresholds, keyterms, or language hints mid-session
 - constructors
