@@ -87,7 +87,7 @@ func Test_FluxModelNamesQueryString(t *testing.T) {
 }
 
 // Test_FluxConnectedModelInfo verifies the Connected message parses with and
-// without model_info. Older self-hosted servers do not send the field.
+// without model_info, since the server can send no model information.
 func Test_FluxConnectedModelInfo(t *testing.T) {
 	t.Run("with model_info", func(t *testing.T) {
 		frame := `{"type":"Connected","request_id":"550e8400-e29b-41d4-a716-446655440000","sequence_id":0,` +

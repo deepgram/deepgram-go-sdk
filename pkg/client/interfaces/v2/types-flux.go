@@ -11,8 +11,8 @@ type FluxTranscriptionOptions struct {
 	// "flux-general-multi") to use the current default version, or a versioned
 	// name (for example "flux-general-en-v1.5" or "flux-general-multi-v1.5") to
 	// pin an exact model. The value is sent as-is, so any model name the server
-	// accepts works. ConnectedResponse.ModelInfo can report the model that served
-	// the stream.
+	// accepts works. ConnectedResponse.ModelInfo can list the models serving
+	// this request.
 	Model string `json:"model" schema:"model"`
 	// Encoding of the audio stream (e.g. "linear16", "opus"). Omit for containerized formats.
 	Encoding string `json:"encoding,omitempty" schema:"encoding,omitempty"`

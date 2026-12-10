@@ -54,7 +54,7 @@ go run main.go -configure-numerals false
 ## Behaviour
 
 - **Single model** (`flux-general-en` or a versioned name such as `flux-general-en-v1.5`): Transcribes English audio with server-side turn detection. The example does not send language hints.
-- **Serving model**: the `Connected` handler prints each `model_info` entry the server reports, which names the model that served the stream. Older self-hosted servers do not send `model_info`, and nothing is printed then.
+- **Serving model**: the `Connected` handler prints each `model_info` entry the server reports, which lists the models serving this request. Nothing is printed when the server sends no model information.
 - **Multi model** (`flux-general-multi` or a versioned name such as `flux-general-multi-v1.5`): Transcribes multilingual audio. If `-language` flags are provided, the hints are passed as `language_hint` query parameters at connect time. The server will include the detected and hinted languages in each `EndOfTurn` event.
 - **Numerals**: `FluxTranscriptionOptions.Numerals` sets the initial connection-time value. This example's `-configure-numerals` flag sends `FluxConfigureOptions.Numerals` after the WebSocket connects to update numeric formatting for subsequent turns.
 

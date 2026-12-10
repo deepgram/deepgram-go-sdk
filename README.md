@@ -379,7 +379,7 @@ func main() {
 
 `FluxTranscriptionOptions.Model` is a plain string sent as-is. Pass a bare name (`flux-general-en`, `flux-general-multi`) to use the current default version, or a versioned name such as `flux-general-en-v1.5` or `flux-general-multi-v1.5` to pin an exact model. Keyterms (`Keyterm`) and language hints (`LanguageHint`) work the same way with a versioned name; language hints apply to `flux-general-multi` and its versioned names.
 
-The `Connected` message can report which model served the stream in `ConnectedResponse.ModelInfo`:
+The `Connected` message can list the models serving this request in `ConnectedResponse.ModelInfo`:
 
 ```go
 func (c MyCallback) Connected(cr *api.ConnectedResponse) error {
@@ -390,7 +390,7 @@ func (c MyCallback) Connected(cr *api.ConnectedResponse) error {
 }
 ```
 
-`ModelInfo` is nil when the server sends no model information; older self-hosted servers do not send it.
+`ModelInfo` is nil when the server sends no model information.
 
 ## Voice Agent
 

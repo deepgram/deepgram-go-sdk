@@ -37,10 +37,8 @@ type ConnectedResponse struct {
 	Type       string `json:"type"`
 	RequestID  string `json:"request_id"`
 	SequenceID int    `json:"sequence_id"`
-	// ModelInfo lists the models serving this request. When you request a bare
-	// model name such as "flux-general-en", it can report the exact model that
-	// served the stream. It is nil when the server sends no model information,
-	// which older self-hosted servers do not.
+	// ModelInfo lists the models serving this request. It is nil when the
+	// server sends no model information.
 	ModelInfo []FluxModelInfo `json:"model_info,omitempty"`
 }
 
