@@ -206,3 +206,35 @@ func Test_FluxConnectedModelInfoRouting(t *testing.T) {
 		}
 	})
 }
+
+// Test_FluxTurnInfoWordLanguage verifies the per-word language field on
+// TurnInfo words parses when present, stays empty when absent, and is
+// omitted again on re-serialization when absent.
+func Test_FluxTurnInfoWordLanguage(t *testing.T) {
+	frame := `{"type":"TurnInfo","request_id":"r","sequence_id":14,"event":"EndOfTurn",` +
+		`"turn_index":1,"audio_window_start":1.3,"audio_window_end":3.4,"transcript":"mi bank","words":[` +
+		`{"word":"mi","confidence":0.96,"start":2.1,"end":2.26,"language":"es"},` +
+		`{"word":"bank","confidence":0.95,"start":2.34,"end":2.58,"language":"en"},` +
+		`{"word":"ok","confidence":0.9}],"end_of_turn_confidence":0.9}`
+
+	var tr msginterfaces.TurnInfoResponse
+	if err := json.Unmarshal([]byte(frame), &tr); err != nil {
+		t.Fatalf("unmarshal TurnInfo: %v", err)
+	}
+	if len(tr.Words) != 3 {
+		t.Fatalf("got %d words, want 3", len(tr.Words))
+	}
+	for i, want := range []string{"es", "en", ""} {
+		if got := tr.Words[i].Language; got != want {
+			t.Errorf("Words[%d].Language = %q, want %q", i, got, want)
+		}
+	}
+
+	out, err := json.Marshal(tr.Words[2])
+	if err != nil {
+		t.Fatalf("marshal word: %v", err)
+	}
+	if want := `{"word":"ok","confidence":0.9}`; string(out) != want {
+		t.Errorf("re-serialized word = %s, want %s", out, want)
+	}
+}

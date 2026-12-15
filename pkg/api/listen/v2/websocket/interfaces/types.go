@@ -56,6 +56,10 @@ type FluxModelInfo struct {
 type TurnWord struct {
 	Word       string  `json:"word"`
 	Confidence float64 `json:"confidence"`
+	// Language is the language code attributed to this word, such as "es".
+	// The server only sends it when flux-general-multi-v1.5 serves the stream;
+	// otherwise it is empty.
+	Language string `json:"language,omitempty"`
 }
 
 // TurnInfoResponse is streamed in real-time as speech is detected and turns are managed.
