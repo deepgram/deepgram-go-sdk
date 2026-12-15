@@ -113,10 +113,12 @@ func (c *Client) DoText(ctx context.Context, text string, options *interfaces.Sp
 
 	if err != nil {
 		klog.V(1).Infof("RESTClient.Do() failed. Err: %v\n", err)
-	} else {
-		klog.V(4).Infof("DoStream successful\n")
+		klog.V(6).Infof("speak.DoText() LEAVE\n")
+		return nil, err
 	}
-	klog.V(6).Infof("prerecorded.DoStream() LEAVE\n")
+
+	klog.V(4).Infof("DoText successful\n")
+	klog.V(6).Infof("speak.DoText() LEAVE\n")
 
 	return kv, nil
 }
