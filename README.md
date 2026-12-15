@@ -379,10 +379,16 @@ func main() {
 
 `FluxTranscriptionOptions.Model` is a plain string sent as-is. Pass a bare name (`flux-general-en`, `flux-general-multi`) to use the current default version, or a versioned name such as `flux-general-en-v1.5` or `flux-general-multi-v1.5` to pin an exact model. Keyterms (`Keyterm`) and language hints (`LanguageHint`) work the same way with a versioned name; language hints apply to `flux-general-multi` and its versioned names.
 
-The `Connected` message can list the models serving this request in `ConnectedResponse.ModelInfo`:
+The `Connected` message can list the models serving this request in `ConnectedResponse.ModelInfo`. `ConnectedResponse` is in the `pkg/api/listen/v2/websocket/interfaces` package, which your own `FluxMessageCallback` implementation (here `MyCallback`) uses:
 
 ```go
-func (c MyCallback) Connected(cr *api.ConnectedResponse) error {
+import (
+    "fmt"
+
+    msginterfaces "github.com/deepgram/deepgram-go-sdk/v3/pkg/api/listen/v2/websocket/interfaces"
+)
+
+func (c MyCallback) Connected(cr *msginterfaces.ConnectedResponse) error {
     for _, mi := range cr.ModelInfo {
         fmt.Printf("serving model: %s (%s)\n", mi.Name, mi.UUID)
     }
