@@ -26,6 +26,9 @@ case "${BUILD_OS}" in
     if [[ -f "/etc/redhat-release" ]]; then
         ${SUDO_CMD} yum -y install portaudio19-dev
     elif [[ "$(grep Ubuntu /etc/os-release)" != "" ]]; then
+        # Refresh the package lists first. A stale list can point at package
+        # versions the mirror no longer serves, and the install then fails with 404.
+        ${SUDO_CMD} apt-get update
         ${SUDO_CMD} apt-get -y install portaudio19-dev
     else
         echo "**** Please install portaudio before proceeding *****"
