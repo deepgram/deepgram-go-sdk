@@ -78,13 +78,15 @@ func (c *WSCallback) GetURL(host string) (string, error) {
 func (c *WSCallback) Start() {
 	workerCtx := c.workers.Start(c.context())
 	if c.cOptions.EnableKeepAlive {
-		go c.ping(workerCtx)
+		// Read pingPeriod here, on the caller's goroutine, so the worker never
+		// reads the package variable after Stop.
+		go c.ping(workerCtx, pingPeriod)
 	}
 }
 
 // ping sends WebSocket protocol-level ping frames on a fixed interval to keep
 // the connection alive while the context is active.
-func (c *WSCallback) ping(ctx context.Context) {
+func (c *WSCallback) ping(ctx context.Context, period time.Duration) {
 	klog.V(6).Infof("flux.WSCallback.ping() ENTER\n")
 
 	defer func() {
@@ -98,7 +100,7 @@ func (c *WSCallback) ping(ctx context.Context) {
 		klog.V(6).Infof("flux.WSCallback.ping() LEAVE\n")
 	}()
 
-	ticker := time.NewTicker(pingPeriod)
+	ticker := time.NewTicker(period)
 	defer ticker.Stop()
 	for {
 		select {
