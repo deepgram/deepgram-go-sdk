@@ -15,7 +15,7 @@ import (
 
 // constants
 const (
-	sdkVersion string = "v3.12.0" // x-release-please-version
+	sdkVersion string = "v3.13.0" // x-release-please-version
 )
 
 // DgAgent is the user agent string for the SDK

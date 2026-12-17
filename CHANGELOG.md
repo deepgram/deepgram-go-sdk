@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.13.0](https://github.com/deepgram/deepgram-go-sdk/compare/v3.12.0...v3.13.0) (2026-12-17)
+
+### Features
+
+* add Flux STT versioned model names, Connected model_info and per-word language ([#408](https://github.com/deepgram/deepgram-go-sdk/issues/408)) ([4989628](https://github.com/deepgram/deepgram-go-sdk/commit/49896280096e5d3ec9be4f94b91a4492b32abb01))
+
 ## [3.12.0](https://github.com/deepgram/deepgram-go-sdk/compare/v3.11.1...v3.12.0) (2026-11-20)
 
 ### Features
