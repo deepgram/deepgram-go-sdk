@@ -208,7 +208,7 @@ func (c *Client) DoURL(ctx context.Context, uri string, options *interfaces.Anal
 		return ErrInvalidInput
 	}
 
-	uri, err := version.GetAnalyzeAPI(ctx, c.Options.Host, c.Options.APIVersion, c.Options.Path, options)
+	apiURI, err := version.GetAnalyzeAPI(ctx, c.Options.Host, c.Options.APIVersion, c.Options.Path, options)
 	if err != nil {
 		klog.V(1).Infof("GetAnalyzeAPI failed. Err: %v\n", err)
 		klog.V(6).Infof("analyze.DoURL() LEAVE\n")
@@ -224,7 +224,7 @@ func (c *Client) DoURL(ctx context.Context, uri string, options *interfaces.Anal
 
 	// using the Common SetupRequest (c.SetupRequest vs c.RESTClient.SetupRequest) method which
 	// also sets the common headers including the content-type (for example)
-	req, err := c.SetupRequest(ctx, "POST", uri, &buf)
+	req, err := c.SetupRequest(ctx, "POST", apiURI, &buf)
 	if err != nil {
 		klog.V(1).Infof("SetupRequest failed. Err: %v\n", err)
 		klog.V(6).Infof("analyze.DoURL() LEAVE\n")
